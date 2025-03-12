@@ -13,7 +13,7 @@ public interface WebApplicationContext extends ApplicationContext {
     /**
      * 根上下文名称
      */
-    String ROOT_NAME = WebApplicationContext.class.getName() + "ROOT";
+    String ROOT_WEB_APPLICATION_CONTEXT_NAME = WebApplicationContext.class.getName() + "ROOT";
 
     /**
      * 子上下文名称
