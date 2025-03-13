@@ -21,6 +21,6 @@ public class CompositeConvert {
      * @throws Exception
      */
     public Object convert(HandlerMethod handlerMethod, Class<?> parameterType, Object parameterObject) throws Exception {
-        return null;
+        return new String("CompositeConvert");
     }
 }

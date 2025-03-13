@@ -81,9 +81,9 @@ public class DispatcherServlet extends BaseHttpServlet {
         HandlerExecutionChain handlerExecutionChain = null;
         try {
             handlerExecutionChain = getHandlerExecutionChain(req);
-            PrintWriter writer = resp.getWriter();
-            writer.write(handlerExecutionChain.getHandlerMethod().toString());
-            writer.flush();
+            // 获得适配器
+            final HandlerMethodAdapter handlerMethodAdapter = getHandlerMethodAdapter(handlerExecutionChain.getHandlerMethod());
+            handlerMethodAdapter.handle(req, resp, handlerExecutionChain.getHandlerMethod());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -102,6 +102,15 @@ public class DispatcherServlet extends BaseHttpServlet {
             }
         }
         return null;
+    }
+
+    private HandlerMethodAdapter getHandlerMethodAdapter(HandlerMethod handlerMethod) throws Exception {
+        for (HandlerMethodAdapter handlerMethodAdapter : this.handlerMethodAdapters) {
+            if (handlerMethodAdapter.support(handlerMethod)) {
+                return handlerMethodAdapter;
+            }
+        }
+        throw new RuntimeException(handlerMethod + "没有支持的适配器");
     }
 
     /**

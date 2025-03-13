@@ -1,9 +1,7 @@
 package com.xhj.controller;
 
-import com.xhj.springmvc.framework.annotation.DeleteMapping;
-import com.xhj.springmvc.framework.annotation.GetMapping;
-import com.xhj.springmvc.framework.annotation.PostMapping;
-import com.xhj.springmvc.framework.annotation.RequestMapping;
+import com.xhj.entity.User;
+import com.xhj.springmvc.framework.annotation.*;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 
@@ -54,5 +52,17 @@ public class HelloController {
     @RequestMapping("/get/{id}/{name}")
     public String hello8() {
         return "hello8";
+    }
+
+    @RequestMapping("/getName")
+    public String getName(String name) {
+        System.out.println(name);
+        return name;
+    }
+
+    @RequestMapping("/getUser")
+    public String getUser(@RequestBody User user) {
+        System.out.println(user);
+        return user.toString();
     }
 }
