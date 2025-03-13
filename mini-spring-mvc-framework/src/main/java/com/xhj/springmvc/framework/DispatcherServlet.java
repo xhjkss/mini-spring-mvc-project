@@ -1,5 +1,6 @@
 package com.xhj.springmvc.framework;
 
+import com.xhj.springmvc.framework.adapter.HandlerMethodAdapter;
 import com.xhj.springmvc.framework.handler.HandlerExecutionChain;
 import com.xhj.springmvc.framework.handler.HandlerMapping;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
@@ -32,6 +33,8 @@ public class DispatcherServlet extends BaseHttpServlet {
 
     private List<HandlerMapping> handlerMappings = new ArrayList<>();
 
+    private List<HandlerMethodAdapter> handlerMethodAdapters = new ArrayList<>();
+
     private Properties defaultStrategies;
 
     public static final String DEFAULT_STRATEGIES_PATH = "DispatcherServlet.properties";
@@ -44,8 +47,10 @@ public class DispatcherServlet extends BaseHttpServlet {
     @Override
     protected void onRefresh(ApplicationContext webApplicationContext) {
         initHandlerMapping(webApplicationContext);
+        initHandlerMethodAdapter(webApplicationContext);
     }
 
+    // 初始化映射器
     private void initHandlerMapping(ApplicationContext webApplicationContext) {
         // 从容器中拿
         final Map<String, HandlerMapping> map = BeanFactoryUtils.beansOfTypeIncludingAncestors(webApplicationContext, HandlerMapping.class, true, false);
@@ -58,6 +63,18 @@ public class DispatcherServlet extends BaseHttpServlet {
         this.handlerMappings.sort(Comparator.comparingInt(Ordered::getOrder));
     }
 
+    // 初始化适配器
+    private void initHandlerMethodAdapter(ApplicationContext webApplicationContext) {
+        // 从容器中拿
+        final Map<String, HandlerMethodAdapter> map = BeanFactoryUtils.beansOfTypeIncludingAncestors(webApplicationContext, HandlerMethodAdapter.class, true, false);
+        if (!ObjectUtils.isEmpty(map)) {
+            this.handlerMethodAdapters = new ArrayList<>(map.values());
+        } else {
+            // 则从默认配置文件中拿
+            this.handlerMethodAdapters.addAll(getDefaultStrategies(webApplicationContext, HandlerMethodAdapter.class));
+        }
+        this.handlerMethodAdapters.sort(Comparator.comparingInt(Ordered::getOrder));
+    }
 
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -89,11 +106,11 @@ public class DispatcherServlet extends BaseHttpServlet {
 
     /**
      * 为给定策略接口创建 List of default strategy objects。默认实现使用 “DispatcherServlet.properties” 文件（与 DispatcherServlet 类位于同一包中）来确定类名。它通过上下文的 BeanFactory 实例化策略对象。
-     * 
-     * @param context 当前的 WebApplicationContext
+     *
+     * @param context           当前的 WebApplicationContext
      * @param strategyInterface 策略界面
-     * @return
      * @param <T>
+     * @return
      */
     protected <T> List<T> getDefaultStrategies(ApplicationContext context, Class<T> strategyInterface) {
         if (defaultStrategies == null) {
@@ -135,7 +152,7 @@ public class DispatcherServlet extends BaseHttpServlet {
      * 创建默认策略。默认实现使用AutowireCapableBeanFactory#createBean
      *
      * @param context 当前的 WebApplicationContext
-     * @param clazz 要实例化的 Strategy 实现类
+     * @param clazz   要实例化的 Strategy 实现类
      * @return 完全配置的策略实例
      */
     protected Object createDefaultStrategy(ApplicationContext context, Class<?> clazz) {
