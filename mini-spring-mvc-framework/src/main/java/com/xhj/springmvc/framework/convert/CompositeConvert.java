@@ -1,6 +1,10 @@
 package com.xhj.springmvc.framework.convert;
 
 import com.xhj.springmvc.framework.handler.HandlerMethod;
+import org.springframework.util.ObjectUtils;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * CompositeConvert
@@ -10,6 +14,12 @@ import com.xhj.springmvc.framework.handler.HandlerMethod;
  */
 
 public class CompositeConvert {
+
+    private Map<Class, ConvertHandler> convertMap = new HashMap<>();
+
+    public void addConvertMap(Map<Class, ConvertHandler> convertMap) {
+        this.convertMap.putAll(convertMap);
+    }
 
     /**
      * 将parameterObject转换为parameterType类型的对象
@@ -21,6 +31,16 @@ public class CompositeConvert {
      * @throws Exception
      */
     public Object convert(HandlerMethod handlerMethod, Class<?> parameterType, Object parameterObject) throws Exception {
-        return new String("CompositeConvert");
+        // TODO:当前是全局的类型转换器
+        if (convertMap.containsKey(parameterType)) {
+            final ConvertHandler convertHandler = convertMap.get(parameterType);
+            try {
+                return convertHandler.convert(parameterObject);
+            } catch (Exception e) {
+                // 类型转换异常
+                e.printStackTrace();
+            }
+        }
+        throw new RuntimeException(parameterType.getName() + "没有该参数类型的类型转换器");
     }
 }

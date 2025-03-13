@@ -5,6 +5,8 @@ import com.xhj.springmvc.framework.annotation.*;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 
+import javax.websocket.server.PathParam;
+
 /**
  * HelloController
  *
@@ -40,18 +42,29 @@ public class HelloController {
     }
 
     @RequestMapping("/get/{id}")
-    public String hello6() {
-        return "hello6";
+    public String hello6(@PathVariable String id) {
+        System.out.println(id);
+        return id;
     }
 
     @RequestMapping("/get/{id}/name")
-    public String hello7() {
-        return "hello7";
+    public String hello7(@PathVariable String id) {
+        System.out.println(id);
+        return id;
     }
 
     @RequestMapping("/get/{id}/{name}")
-    public String hello8() {
-        return "hello8";
+    public String hello8(@PathVariable String id, @PathVariable String name) {
+        String str = id + "-" + name;
+        System.out.println(str);
+        return str;
+    }
+
+    @RequestMapping("/getPathVariableAndRequestParam/{id}")
+    public String getPathVariableAndRequestParam(@PathVariable String id, @PathParam("name") String name) {
+        String str = id + "-" + name;
+        System.out.println(str);
+        return str;
     }
 
     @RequestMapping("/getName")
@@ -64,5 +77,41 @@ public class HelloController {
     public String getUser(@RequestBody User user) {
         System.out.println(user);
         return user.toString();
+    }
+
+    @RequestMapping("/getInteger")
+    public Integer getInteger(Integer num) {
+        System.out.println(num);
+        return num;
+    }
+
+    @RequestMapping("/getFloat")
+    public Float getFloat(Float num) {
+        System.out.println(num);
+        return num;
+    }
+
+    @RequestMapping("/getLong")
+    public Long getLong(Long num) {
+        System.out.println(num);
+        return num;
+    }
+
+    @RequestMapping("/getBoolean")
+    public Boolean getBoolean(Boolean num) {
+        System.out.println(num);
+        return num;
+    }
+
+    @RequestMapping("/getByte")
+    public Byte getByte(Byte num) {
+        System.out.println(num);
+        return num;
+    }
+
+    @RequestMapping("/getShort")
+    public Short getShort(Short num) {
+        System.out.println(num);
+        return num;
     }
 }

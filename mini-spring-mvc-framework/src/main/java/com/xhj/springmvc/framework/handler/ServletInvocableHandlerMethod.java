@@ -92,9 +92,7 @@ public class ServletInvocableHandlerMethod extends HandlerMethod {
     }
 
     public Object doInvoke(Object args[]) throws Exception {
-
         final Object returnValue = this.handlerMethod.getMethod().invoke(this.handlerMethod.getBean(), args);
-
         return returnValue;
     }
 }
