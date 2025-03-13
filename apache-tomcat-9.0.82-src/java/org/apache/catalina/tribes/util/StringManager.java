@@ -16,6 +16,7 @@
  */
 package org.apache.catalina.tribes.util;
 
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -116,6 +117,9 @@ public class StringManager {
             // Avoid NPE if bundle is null and treat it like an MRE
             if (bundle != null) {
                 str = bundle.getString(key);
+                // TODO:源码改动位置，因为配置文件是UTF-8编码，而java加载文件默认使用iso8859-1，所以需要转换编码
+                //str= new String(str.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
+
             }
         } catch (MissingResourceException mre) {
             // bad: shouldn't mask an exception the following way:

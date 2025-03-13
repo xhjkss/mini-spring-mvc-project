@@ -16,6 +16,7 @@
  */
 package org.apache.jasper.compiler;
 
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -56,6 +57,8 @@ public class Localizer {
         try {
             if (bundle != null) {
                 errMsg = bundle.getString(errCode);
+                // TODO:源码改动位置，因为配置文件是UTF-8编码，而java加载文件默认使用iso8859-1，所以需要转换编码
+                //errMsg= new String(errMsg.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
             }
         } catch (MissingResourceException e) {
         }

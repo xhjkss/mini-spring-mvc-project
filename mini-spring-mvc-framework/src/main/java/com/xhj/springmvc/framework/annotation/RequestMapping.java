@@ -8,7 +8,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * RequestMapping
+ * @RequestMapping
  *
  * @author XJks
  * @description 请求映射注解

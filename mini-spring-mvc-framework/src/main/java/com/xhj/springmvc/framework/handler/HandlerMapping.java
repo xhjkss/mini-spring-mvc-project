@@ -2,6 +2,8 @@ package com.xhj.springmvc.framework.handler;
 
 import org.springframework.core.Ordered;
 
+import javax.servlet.http.HttpServletRequest;
+
 /**
  * HandlerMapping
  *
@@ -11,5 +13,13 @@ import org.springframework.core.Ordered;
 
 public interface HandlerMapping extends Ordered {
 
+    /**
+     * 根据请求获取处理器执行链
+     *
+     * @param request
+     * @return
+     * @throws Exception
+     */
+    HandlerExecutionChain getHandlerExecutionChain(HttpServletRequest request) throws Exception;
 }
 

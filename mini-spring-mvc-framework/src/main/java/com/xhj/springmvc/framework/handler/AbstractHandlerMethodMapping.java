@@ -1,12 +1,16 @@
 package com.xhj.springmvc.framework.handler;
 
+import com.xhj.springmvc.framework.constant.RequestMethod;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ApplicationObjectSupport;
+import org.springframework.util.ObjectUtils;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * AbstractHandlerMethodMapping
@@ -65,6 +69,81 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
 
     protected void registerMapping(HandlerMethod handlerMethod) throws Exception {
         mappingRegistry.register(handlerMethod);
+    }
+
+
+    @Override
+    public HandlerExecutionChain getHandlerExecutionChain(HttpServletRequest request) throws Exception {
+        final HandlerMethod handlerMethod = getHandlerInternal(request);
+        if (ObjectUtils.isEmpty(handlerMethod)) {
+            return null;
+        }
+        final HandlerExecutionChain executionChain = new HandlerExecutionChain(handlerMethod);
+        // 拦截器 todo
+        return executionChain;
+    }
+
+    protected HandlerMethod lookupHandlerMethod(HttpServletRequest request) throws Exception {
+        // 1.获取请求路径 请求类型
+        HandlerMethod handlerMethod = null;
+        final String requestPath = request.getRequestURI();
+        final Map<String, Set<HandlerMethod>> accuratePathHandlerMethodMap = mappingRegistry.getAccuratePathHandlerMethodMap();
+        final Map<String, Set<HandlerMethod>> fuzzyPathHandlerMethodMap = mappingRegistry.getFuzzyPathHandlerMethodMap();
+
+        // 2.精确匹配当中如果没有则说明在模糊匹配,需要遍历模糊匹配的key来进行正则表达式查找
+        boolean flag = false;
+        if (!accuratePathHandlerMethodMap.containsKey(requestPath)) {
+            // 遍历模糊匹配
+            Set<String> paths = fuzzyPathHandlerMethodMap.keySet();
+
+            // 对路径进行排序
+            paths = paths.stream().sorted((o1, o2) -> -(o1.compareTo(o2))).collect(Collectors.toCollection(LinkedHashSet::new));
+
+            //  可能后面能匹配上
+            for (String path : paths) {
+                // 能匹配成功则还需要匹配请求类型
+                // 一旦匹配到，则直接返回
+                if (Pattern.compile(path).matcher(requestPath).matches()) {
+                    flag = true;
+                    Set<HandlerMethod> handlerMethods = fuzzyPathHandlerMethodMap.get(path);
+                    handlerMethod = getHandlerMethodInCandidatesByRequestType(handlerMethods, request);
+                    if (!ObjectUtils.isEmpty(handlerMethod)) {
+                        return handlerMethod;
+                    }
+                }
+            }
+        } else {
+            // 3.精确匹配直接查找
+            flag = true;
+            handlerMethod = getHandlerMethodInCandidatesByRequestType(accuratePathHandlerMethodMap.get(requestPath), request);
+            if (!ObjectUtils.isEmpty(handlerMethod)) {
+                return handlerMethod;
+            }
+        }
+
+        if (flag) {
+            // 请求类型不匹配
+            throw new RuntimeException(requestPath + "请求类型不匹配");
+        }
+
+        // 404
+        return null;
+    }
+
+    protected HandlerMethod getHandlerMethodInCandidatesByRequestType(Set<HandlerMethod> handlerMethods, HttpServletRequest request) throws Exception {
+        final String requestMethod = request.getMethod();
+        for (HandlerMethod handlerMethod : handlerMethods) {
+            // RequestMapping 接受任意请求
+            // GetMapping 接受get
+            // DeleteMapping 接受delete
+            // PostMapping 接受post
+            for (RequestMethod method : handlerMethod.getRequestMethods()) {
+                if (method.name().equals(requestMethod)) {
+                    return handlerMethod;
+                }
+            }
+        }
+        return null;
     }
 
     /**

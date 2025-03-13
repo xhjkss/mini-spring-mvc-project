@@ -74,6 +74,6 @@ public class RequestMappingHandlerMapping extends AbstractHandlerMethodMapping {
 
     @Override
     protected HandlerMethod getHandlerInternal(HttpServletRequest request) throws Exception {
-        return null;
+        return lookupHandlerMethod(request);
     }
 }

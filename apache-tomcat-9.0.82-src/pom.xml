@@ -5,10 +5,10 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.apache.tomcat</groupId>
   <artifactId>tomcat9</artifactId>
-  <name>tomcat-9.0.28</name>
+  <name>tomcat-9.0.82</name>
   <version>9.0.28</version>
   <build>
-    <finalName>tomcat-9.0.28</finalName>
+    <finalName>tomcat-9.0.82</finalName>
     <sourceDirectory>java</sourceDirectory>
     <resources>
       <resource>
