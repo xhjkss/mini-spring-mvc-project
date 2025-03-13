@@ -2,6 +2,7 @@ package com.xhj.springmvc.framework.handler;
 
 import com.xhj.springmvc.framework.convert.CompositeConvert;
 import com.xhj.springmvc.framework.resolver.CompositeHandlerMethodArgumentResolver;
+import com.xhj.springmvc.framework.support.CompositeHandlerMethodReturnValueHandler;
 import com.xhj.springmvc.framework.support.ServletWebRequest;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.MethodParameter;
@@ -25,6 +26,8 @@ public class ServletInvocableHandlerMethod extends HandlerMethod {
 
     private CompositeConvert compositeConvert = new CompositeConvert();
 
+    private CompositeHandlerMethodReturnValueHandler compositeHandlerMethodReturnValueHandler = new CompositeHandlerMethodReturnValueHandler();
+
     // TODO:用于发现方法和构造函数的参数名称
     private ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
@@ -44,6 +47,11 @@ public class ServletInvocableHandlerMethod extends HandlerMethod {
         this.compositeHandlerMethodArgumentResolver = compositeHandlerMethodArgumentResolver;
     }
 
+    public void setCompositeHandlerMethodReturnValueHandler(CompositeHandlerMethodReturnValueHandler compositeHandlerMethodReturnValueHandler) {
+        this.compositeHandlerMethodReturnValueHandler = compositeHandlerMethodReturnValueHandler;
+    }
+
+
     public void setCompositeConvert(CompositeConvert compositeConvert) {
         this.compositeConvert = compositeConvert;
     }
@@ -53,10 +61,8 @@ public class ServletInvocableHandlerMethod extends HandlerMethod {
         final Object[] methodArguments = getMethodArguments(servletWebRequest, handlerMethod, providerArgs);
         // 2.执行
         final Object returnValue = doInvoke(methodArguments);
-        PrintWriter writer = servletWebRequest.getResponse().getWriter();
-        writer.write(returnValue.toString());
-        writer.flush();
         // 3.选择返回值处理器，处理执行后的返回值
+        this.compositeHandlerMethodReturnValueHandler.doInvoke(returnValue, handlerMethod.getMethod(), servletWebRequest);
     }
 
     public Object[] getMethodArguments(ServletWebRequest servletWebRequest, HandlerMethod handlerMethod, Object... providerArgs) throws Exception {
