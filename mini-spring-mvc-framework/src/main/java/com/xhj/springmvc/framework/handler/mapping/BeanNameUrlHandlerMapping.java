@@ -1,4 +1,6 @@
-package com.xhj.springmvc.framework.handler;
+package com.xhj.springmvc.framework.handler.mapping;
+
+import com.xhj.springmvc.framework.handler.HandlerMethod;
 
 import javax.servlet.http.HttpServletRequest;
 

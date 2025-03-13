@@ -1,4 +1,4 @@
-package com.xhj.springmvc.framework.resolver;
+package com.xhj.springmvc.framework.handler.argument;
 
 import com.xhj.springmvc.framework.annotation.RequestBody;
 import com.xhj.springmvc.framework.annotation.RequestParam;

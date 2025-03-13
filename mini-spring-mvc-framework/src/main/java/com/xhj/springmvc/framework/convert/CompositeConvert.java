@@ -1,5 +1,7 @@
 package com.xhj.springmvc.framework.convert;
 
+import com.xhj.springmvc.framework.exception.ConvertException;
+import com.xhj.springmvc.framework.exception.NotFoundException;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import org.springframework.util.ObjectUtils;
 
@@ -39,8 +41,9 @@ public class CompositeConvert {
             } catch (Exception e) {
                 // 类型转换异常
                 e.printStackTrace();
+                throw new ConvertException("参数类型转换失败");
             }
         }
-        throw new RuntimeException(parameterType.getName() + "没有该参数类型的类型转换器");
+        throw new NotFoundException(parameterType.getName() + "没有该参数类型的类型转换器");
     }
 }

@@ -1,6 +1,7 @@
-package com.xhj.springmvc.framework.handler;
+package com.xhj.springmvc.framework.handler.mapping;
 
 import com.xhj.springmvc.framework.annotation.RequestMapping;
+import com.xhj.springmvc.framework.handler.HandlerMethod;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.stereotype.Controller;
@@ -9,7 +10,6 @@ import org.springframework.util.ObjectUtils;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 /**

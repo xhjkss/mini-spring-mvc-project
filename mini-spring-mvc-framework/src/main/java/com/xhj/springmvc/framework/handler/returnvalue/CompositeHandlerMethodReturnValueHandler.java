@@ -1,0 +1,40 @@
+package com.xhj.springmvc.framework.handler.returnvalue;
+
+import com.xhj.springmvc.framework.exception.NotFoundException;
+import com.xhj.springmvc.framework.support.ServletWebRequest;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * CompositeHandlerMethodReturnValueHandler
+ *
+ * @author XJks
+ * @description 组合的返回值处理器
+ */
+
+public class CompositeHandlerMethodReturnValueHandler {
+
+    private List<HandlerMethodReturnValueHandler> methodReturnValueHandlers = new ArrayList<>();
+
+    public void addMethodReturnValueHandlers(List<HandlerMethodReturnValueHandler> methodReturnValueHandlers) {
+        this.methodReturnValueHandlers.addAll(methodReturnValueHandlers);
+    }
+
+    public HandlerMethodReturnValueHandler selectHandler(Method method) throws Exception {
+        for (HandlerMethodReturnValueHandler returnValueHandler : this.methodReturnValueHandlers) {
+            if (returnValueHandler.supportsReturnType(method)) {
+                return returnValueHandler;
+            }
+        }
+        throw new NotFoundException(method.toString() + "找不到返回值处理器");
+    }
+
+    public void doInvoke(Object returnValue, Method method, ServletWebRequest servletWebRequest) throws Exception {
+        // 选择返回值处理器
+        final HandlerMethodReturnValueHandler returnValueHandler = selectHandler(method);
+        // 执行
+        returnValueHandler.handleReturnValue(returnValue, servletWebRequest);
+    }
+}

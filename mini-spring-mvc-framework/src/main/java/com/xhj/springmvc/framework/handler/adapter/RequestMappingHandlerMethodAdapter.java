@@ -1,12 +1,16 @@
-package com.xhj.springmvc.framework.adapter;
+package com.xhj.springmvc.framework.handler.adapter;
 
 
 import com.xhj.springmvc.framework.annotation.RequestMapping;
 import com.xhj.springmvc.framework.convert.*;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import com.xhj.springmvc.framework.handler.ServletInvocableHandlerMethod;
-import com.xhj.springmvc.framework.resolver.*;
-import com.xhj.springmvc.framework.support.ServletWebRequest;
+import com.xhj.springmvc.framework.handler.argument.*;
+import com.xhj.springmvc.framework.handler.returnvalue.CompositeHandlerMethodReturnValueHandler;
+import com.xhj.springmvc.framework.handler.returnvalue.HandlerMethodReturnValueHandler;
+import com.xhj.springmvc.framework.handler.returnvalue.RequestResponseBodyMethodReturnValueHandler;
+import com.xhj.springmvc.framework.handler.returnvalue.PrimitiveResponseMethodReturnValueHandler;
+import com.xhj.springmvc.framework.support.*;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.support.ApplicationObjectSupport;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -31,6 +35,8 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
 
     private CompositeConvert compositeConvert = new CompositeConvert();
 
+    private CompositeHandlerMethodReturnValueHandler compositeHandlerMethodReturnValueHandler = new CompositeHandlerMethodReturnValueHandler();
+
     public void setOrder(int order) {
         this.order = order;
     }
@@ -52,6 +58,7 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
         invocableMethod.setHandlerMethod(handlerMethod);
         invocableMethod.setCompositeConvert(compositeConvert);
         invocableMethod.setCompositeHandlerMethodArgumentResolver(compositeHandlerMethodArgumentResolver);
+        invocableMethod.setCompositeHandlerMethodReturnValueHandler(compositeHandlerMethodReturnValueHandler);
         invocableMethod.invokeAndHandle(servletWebRequest, handlerMethod);
     }
 
@@ -59,6 +66,7 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
     public void afterPropertiesSet() throws Exception {
         compositeHandlerMethodArgumentResolver.addResolvers(getDefaultArgumentResolver());
         compositeConvert.addConvertMap(getDefaultConvert());
+        compositeHandlerMethodReturnValueHandler.addMethodReturnValueHandlers(getDefaultMethodReturnValueHandler());
     }
 
     // 获取默认的参数解析器
@@ -102,6 +110,7 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
         return convertMap;
     }
 
+    // 获取对应类型转换器的ConvertHandler
     protected ConvertHandler getConvertHandler(Convert convert) {
         try {
             final Method method = convert.getClass().getDeclaredMethod("convert", Object.class);
@@ -110,5 +119,13 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
             e.printStackTrace();
         }
         return null;
+    }
+
+    // 获取默认的返回值处理器
+    public List<HandlerMethodReturnValueHandler> getDefaultMethodReturnValueHandler() {
+        final ArrayList<HandlerMethodReturnValueHandler> handlerMethodReturnValueHandlers = new ArrayList<>();
+        handlerMethodReturnValueHandlers.add(new RequestResponseBodyMethodReturnValueHandler());
+        handlerMethodReturnValueHandlers.add(new PrimitiveResponseMethodReturnValueHandler());
+        return handlerMethodReturnValueHandlers;
     }
 }

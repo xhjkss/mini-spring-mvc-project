@@ -1,6 +1,9 @@
-package com.xhj.springmvc.framework.handler;
+package com.xhj.springmvc.framework.handler.mapping;
 
 import com.xhj.springmvc.framework.constant.RequestMethod;
+import com.xhj.springmvc.framework.exception.HttpRequestMethodNotSupportException;
+import com.xhj.springmvc.framework.handler.HandlerExecutionChain;
+import com.xhj.springmvc.framework.handler.HandlerMethod;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationContext;
@@ -99,7 +102,7 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
             // 对路径进行排序
             paths = paths.stream().sorted((o1, o2) -> -(o1.compareTo(o2))).collect(Collectors.toCollection(LinkedHashSet::new));
 
-            //  可能后面能匹配上
+            // 可能后面能匹配上
             for (String path : paths) {
                 // 能匹配成功则还需要匹配请求类型
                 // 一旦匹配到，则直接返回
@@ -123,7 +126,7 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
 
         if (flag) {
             // 请求类型不匹配
-            throw new RuntimeException(requestPath + "请求类型不匹配");
+            throw new HttpRequestMethodNotSupportException(requestPath + "请求类型不匹配");
         }
 
         // 404
@@ -194,7 +197,7 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
         private void register(Map<String, Set<HandlerMethod>> pathHandlerMethodMap, String path, HandlerMethod handlerMethod) throws Exception {
             // 存在,可能请求类型一样 重复了
             if (pathHandlerMethodMap.containsKey(path) && pathHandlerMethodMap.get(path).contains(handlerMethod)) {
-                throw new RuntimeException(Arrays.toString(handlerMethod.getRequestMethods()) + handlerMethod.getPath() + "HandlerMethod相同");
+                throw new HttpRequestMethodNotSupportException(Arrays.toString(handlerMethod.getRequestMethods()) + handlerMethod.getPath() + "HandlerMethod相同");
             }
             if (!pathHandlerMethodMap.containsKey(path)) {
                 pathHandlerMethodMap.put(path, new HashSet<>());

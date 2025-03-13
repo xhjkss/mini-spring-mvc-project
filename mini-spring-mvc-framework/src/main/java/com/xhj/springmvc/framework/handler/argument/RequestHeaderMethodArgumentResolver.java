@@ -1,7 +1,8 @@
-package com.xhj.springmvc.framework.resolver;
+package com.xhj.springmvc.framework.handler.argument;
 
 import com.xhj.springmvc.framework.annotation.RequestHeader;
 import com.xhj.springmvc.framework.convert.CompositeConvert;
+import com.xhj.springmvc.framework.exception.NotFoundException;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import com.xhj.springmvc.framework.support.ServletWebRequest;
 import org.springframework.core.MethodParameter;
@@ -31,7 +32,7 @@ public class RequestHeaderMethodArgumentResolver implements HandlerMethodArgumen
 
         final HttpServletRequest request = servletWebRequest.getRequest();
         if (parameterAnnotation.require() && ObjectUtils.isEmpty(request.getHeader(name))) {
-            throw new RuntimeException(handlerMethod.getPath() + "请求头没有携带: " + name);
+            throw new NotFoundException(handlerMethod.getPath() + "请求头没有携带: " + name);
         }
         return compositeConvert.convert(handlerMethod, parameter.getParameterType(), request.getHeader(name));
 

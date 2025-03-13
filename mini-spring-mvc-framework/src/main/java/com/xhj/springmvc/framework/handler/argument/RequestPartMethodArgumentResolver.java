@@ -1,54 +1,60 @@
-package com.xhj.springmvc.framework.resolver;
+package com.xhj.springmvc.framework.handler.argument;
 
-import com.xhj.springmvc.framework.annotation.RequestBody;
 import com.xhj.springmvc.framework.convert.CompositeConvert;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import com.xhj.springmvc.framework.multipart.MultipartFile;
+import com.xhj.springmvc.framework.multipart.StandardMultipartFile;
 import com.xhj.springmvc.framework.support.ServletWebRequest;
 import org.springframework.core.MethodParameter;
+import org.springframework.util.ObjectUtils;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * RequestParamMapMethodArgumentResolver
+ * RequestPartMethodArgumentResolver
  *
  * @author XJks
- * @description 获取所有普通数据
+ * @description 文件上传解析器
  */
 
-public class RequestParamMapMethodArgumentResolver implements HandlerMethodArgumentResolver {
-    // TODO:写与不写@RequestParam都支持解析
+public class RequestPartMethodArgumentResolver implements HandlerMethodArgumentResolver{
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
-        final Class<?> parameterType = parameter.getParameterType();
-        if (parameterType == HttpServletResponse.class || parameterType == HttpServletRequest.class) {
-            return false;
-        }
-        if (isMultipartFile(parameter)) {
-            return false;
-        }
-        if (parameter.hasParameterAnnotation(RequestBody.class)) {
-            return false;
-        }
-        return parameterType == Map.class;
+        return isMultipartFile(parameter);
     }
 
     @Override
     public Object resolveArgument(MethodParameter parameter, HandlerMethod handlerMethod, ServletWebRequest servletWebRequest, CompositeConvert compositeConvert) throws Exception {
-        Map<String, Object> resultMap = new HashMap<>();
+        // 拿到当前参数的名称
+        final String parameterName = parameter.getParameterName();
+
+        // 获取文件
         final HttpServletRequest request = servletWebRequest.getRequest();
-        final Map<String, String[]> parameterMap = request.getParameterMap();
-        parameterMap.forEach((k, v) -> {
-            resultMap.put(k, v[0]);
-        });
-        return resultMap;
+        final Collection<Part> parts = request.getParts();
+        final ArrayList<MultipartFile> files = new ArrayList<>();
+        for (Part part : parts) {
+            if (parameterName.equals(part.getName())) {
+                if (!ObjectUtils.isEmpty(part)){
+                    final StandardMultipartFile standardMultipartFile = new StandardMultipartFile(part, part.getSubmittedFileName());
+                    files.add(standardMultipartFile);
+                }
+            }
+        }
+        final Class<?> parameterType = parameter.getParameterType();
+        if (parameterType == MultipartFile.class) {
+            return files.get(0);
+        }else if (parameterType == List.class || parameterType == Collection.class){
+            return files;
+        }else if (parameterType.isArray()){
+            return files.toArray(new MultipartFile[files.size()]);
+        }
+        return null;
     }
 
     public static boolean isMultipartFile(MethodParameter parameter) {

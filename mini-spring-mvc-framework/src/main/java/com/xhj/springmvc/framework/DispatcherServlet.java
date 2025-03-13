@@ -1,8 +1,10 @@
 package com.xhj.springmvc.framework;
 
-import com.xhj.springmvc.framework.adapter.HandlerMethodAdapter;
+import com.xhj.springmvc.framework.handler.adapter.HandlerMethodAdapter;
+import com.xhj.springmvc.framework.exception.NotFoundException;
 import com.xhj.springmvc.framework.handler.HandlerExecutionChain;
-import com.xhj.springmvc.framework.handler.HandlerMapping;
+import com.xhj.springmvc.framework.handler.exception.HandlerExceptionResolver;
+import com.xhj.springmvc.framework.handler.mapping.HandlerMapping;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.beans.factory.BeanInitializationException;
@@ -18,7 +20,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 
@@ -35,6 +36,8 @@ public class DispatcherServlet extends BaseHttpServlet {
 
     private List<HandlerMethodAdapter> handlerMethodAdapters = new ArrayList<>();
 
+    private List<HandlerExceptionResolver> handlerExceptionResolvers = new ArrayList<>();
+
     private Properties defaultStrategies;
 
     public static final String DEFAULT_STRATEGIES_PATH = "DispatcherServlet.properties";
@@ -48,6 +51,7 @@ public class DispatcherServlet extends BaseHttpServlet {
     protected void onRefresh(ApplicationContext webApplicationContext) {
         initHandlerMapping(webApplicationContext);
         initHandlerMethodAdapter(webApplicationContext);
+        initHandlerExceptionResolver(webApplicationContext);
     }
 
     // 初始化映射器
@@ -76,20 +80,62 @@ public class DispatcherServlet extends BaseHttpServlet {
         this.handlerMethodAdapters.sort(Comparator.comparingInt(Ordered::getOrder));
     }
 
+    // 初始化异常解析器
+    private void initHandlerExceptionResolver(ApplicationContext webApplicationContext) {
+        // 从容器中拿
+        final Map<String, HandlerExceptionResolver> map = BeanFactoryUtils.beansOfTypeIncludingAncestors(webApplicationContext, HandlerExceptionResolver.class, true, false);
+        if (!ObjectUtils.isEmpty(map)) {
+            this.handlerExceptionResolvers = new ArrayList<>(map.values());
+        } else {
+            // 则从默认配置文件中拿
+            this.handlerExceptionResolvers.addAll(getDefaultStrategies(webApplicationContext, HandlerExceptionResolver.class));
+        }
+        this.handlerExceptionResolvers.sort(Comparator.comparingInt(Ordered::getOrder));
+    }
+
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        Exception ex = null;
         HandlerExecutionChain handlerExecutionChain = null;
         try {
             handlerExecutionChain = getHandlerExecutionChain(req);
-            // 获得适配器
+            if (ObjectUtils.isEmpty(handlerExecutionChain)) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            // TODO:拦截器执行，目前未实现
+
+            // 获得HandlerMethod适配器
             final HandlerMethodAdapter handlerMethodAdapter = getHandlerMethodAdapter(handlerExecutionChain.getHandlerMethod());
             handlerMethodAdapter.handle(req, resp, handlerExecutionChain.getHandlerMethod());
+        } catch (InvocationTargetException ite) {
+            ex = (Exception) ite.getCause();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            ex = e;
         }
-        if (ObjectUtils.isEmpty(handlerExecutionChain)) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        try {
+            processResult(req, resp, handlerExecutionChain, ex);
+        } catch (Exception e) {
+            throw new ServletException(e.getMessage());
         }
+    }
+
+    // 处理结果
+    private void processResult(HttpServletRequest req, HttpServletResponse resp, HandlerExecutionChain handlerExecutionChain, Exception ex) throws Exception {
+        if (ex != null) {
+            HandlerMethod handlerMethod = handlerExecutionChain == null ? null : handlerExecutionChain.getHandlerMethod();
+            processExceptionInResult(req, resp, handlerMethod, ex);
+        }
+    }
+
+    // 处理结果中的异常
+    private void processExceptionInResult(HttpServletRequest req, HttpServletResponse resp, HandlerMethod handlerMethod, Exception ex) throws Exception {
+        for (HandlerExceptionResolver handlerExceptionResolver : this.handlerExceptionResolvers) {
+            if (handlerExceptionResolver.resolveException(req, resp, handlerMethod, ex)) {
+                return;
+            }
+        }
+        throw new ServletException(ex.getMessage());
     }
 
     // 获取映射器
@@ -104,13 +150,14 @@ public class DispatcherServlet extends BaseHttpServlet {
         return null;
     }
 
+    // 根据handlerMethod获取对应的适配器
     private HandlerMethodAdapter getHandlerMethodAdapter(HandlerMethod handlerMethod) throws Exception {
         for (HandlerMethodAdapter handlerMethodAdapter : this.handlerMethodAdapters) {
             if (handlerMethodAdapter.support(handlerMethod)) {
                 return handlerMethodAdapter;
             }
         }
-        throw new RuntimeException(handlerMethod + "没有支持的适配器");
+        throw new NotFoundException(handlerMethod + "没有支持的适配器");
     }
 
     /**

@@ -61,6 +61,7 @@ public class HelloController {
     }
 
     @RequestMapping("/getPathVariableAndRequestParam/{id}")
+    @ResponseBody
     public String getPathVariableAndRequestParam(@PathVariable String id, @PathParam("name") String name) {
         String str = id + "-" + name;
         System.out.println(str);
@@ -74,9 +75,10 @@ public class HelloController {
     }
 
     @RequestMapping("/getUser")
-    public String getUser(@RequestBody User user) {
+    @ResponseBody
+    public User getUser(@RequestBody User user) {
         System.out.println(user);
-        return user.toString();
+        return user;
     }
 
     @RequestMapping("/getInteger")

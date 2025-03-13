@@ -1,7 +1,8 @@
-package com.xhj.springmvc.framework.resolver;
+package com.xhj.springmvc.framework.handler.argument;
 
 import com.xhj.springmvc.framework.annotation.Cookie;
 import com.xhj.springmvc.framework.convert.CompositeConvert;
+import com.xhj.springmvc.framework.exception.NotFoundException;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import com.xhj.springmvc.framework.support.ServletWebRequest;
 import org.springframework.core.MethodParameter;
@@ -37,7 +38,7 @@ public class RequestCookieMethodArgumentResolver implements HandlerMethodArgumen
         }
 
         if (parameterAnnotation.require()) {
-            throw new RuntimeException(handlerMethod.getPath() + "cookie没有携带: " + name);
+            throw new NotFoundException(handlerMethod.getPath() + "cookie没有携带: " + name);
         }
         return null;
     }

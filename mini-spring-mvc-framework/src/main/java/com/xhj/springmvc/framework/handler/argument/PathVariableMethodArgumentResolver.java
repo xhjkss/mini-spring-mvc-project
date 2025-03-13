@@ -1,4 +1,4 @@
-package com.xhj.springmvc.framework.resolver;
+package com.xhj.springmvc.framework.handler.argument;
 
 import com.xhj.springmvc.framework.annotation.PathVariable;
 import com.xhj.springmvc.framework.convert.CompositeConvert;
@@ -7,7 +7,6 @@ import com.xhj.springmvc.framework.support.ServletWebRequest;
 import org.springframework.core.MethodParameter;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.HashMap;
 import java.util.Map;
 
 /**

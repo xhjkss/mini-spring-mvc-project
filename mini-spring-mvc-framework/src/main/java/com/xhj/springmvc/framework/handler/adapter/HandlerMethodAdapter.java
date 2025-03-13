@@ -1,4 +1,4 @@
-package com.xhj.springmvc.framework.adapter;
+package com.xhj.springmvc.framework.handler.adapter;
 
 import com.xhj.springmvc.framework.handler.HandlerMethod;
 import org.springframework.core.Ordered;
