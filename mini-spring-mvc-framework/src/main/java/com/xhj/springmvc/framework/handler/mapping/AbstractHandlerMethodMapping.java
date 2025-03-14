@@ -28,7 +28,7 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
 
     protected MappingRegistry mappingRegistry = new MappingRegistry();
 
-    protected void setOrder(int order) {
+    public void setOrder(int order) {
         this.order = order;
     }
 
