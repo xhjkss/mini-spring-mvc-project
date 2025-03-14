@@ -1,6 +1,7 @@
 package com.xhj.controller;
 
 import com.xhj.entity.User;
+import com.xhj.exception.CustomException;
 import com.xhj.springmvc.framework.annotation.*;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
@@ -115,5 +116,16 @@ public class HelloController {
     public Short getShort(Short num) {
         System.out.println(num);
         return num;
+    }
+
+    @RequestMapping("/getDouble")
+    public Double getDouble(Double num) {
+        System.out.println(num);
+        return num;
+    }
+
+    @RequestMapping("/getException")
+    public String getException() throws CustomException {
+        throw new CustomException("自定义异常");
     }
 }

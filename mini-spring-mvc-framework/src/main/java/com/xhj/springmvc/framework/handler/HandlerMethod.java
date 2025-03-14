@@ -1,6 +1,7 @@
 package com.xhj.springmvc.framework.handler;
 
 import com.xhj.springmvc.framework.constant.RequestMethod;
+import com.xhj.springmvc.framework.convert.ConvertHandler;
 import org.springframework.core.MethodParameter;
 import org.springframework.util.ObjectUtils;
 
@@ -35,6 +36,9 @@ public class HandlerMethod {
 
     // TODO:存储局部的异常处理方法，其中Key是异常类型，Value是处理该异常的方法
     private Map<Class, ExceptionHandlerMethod> exceptionHandlerMethodMap = new HashMap<>();
+
+    // TODO:存储局部的参数转换方法，其中Key是类型转换的目标类型，Value是转换方法
+    private Map<Class, ConvertHandler> convertHandlerMap = new HashMap<>();
 
     public HandlerMethod() {
     }
@@ -90,6 +94,14 @@ public class HandlerMethod {
 
     public Map<Class, ExceptionHandlerMethod> getExceptionHandlerMethodMap() {
         return exceptionHandlerMethodMap;
+    }
+
+    public void setConvertHandlerMap(Map<Class, ConvertHandler> convertHandlerMap) {
+        this.convertHandlerMap = convertHandlerMap;
+    }
+
+    public Map<Class, ConvertHandler> getConvertHandlerMap() {
+        return convertHandlerMap;
     }
 
     @Override

@@ -33,7 +33,16 @@ public class CompositeConvert {
      * @throws Exception
      */
     public Object convert(HandlerMethod handlerMethod, Class<?> parameterType, Object parameterObject) throws Exception {
-        // TODO:当前是全局的类型转换器
+        // 执行handlerMethod存储的局部类型转换器
+        final Map<Class, ConvertHandler> convertHandlerMap = handlerMethod.getConvertHandlerMap();
+        if (!ObjectUtils.isEmpty(convertHandlerMap)){
+            final ConvertHandler convertHandler = convertHandlerMap.get(parameterType);
+            if (convertHandler!=null){
+                return convertHandler.convert(parameterObject);
+            }
+        }
+
+        // 执行全局的类型转换器
         if (convertMap.containsKey(parameterType)) {
             final ConvertHandler convertHandler = convertMap.get(parameterType);
             try {

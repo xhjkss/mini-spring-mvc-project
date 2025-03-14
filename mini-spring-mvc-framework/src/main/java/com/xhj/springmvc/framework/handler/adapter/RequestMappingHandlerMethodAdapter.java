@@ -1,6 +1,8 @@
 package com.xhj.springmvc.framework.handler.adapter;
 
 
+import com.xhj.springmvc.framework.annotation.ControllerAdvice;
+import com.xhj.springmvc.framework.annotation.ConvertType;
 import com.xhj.springmvc.framework.annotation.RequestMapping;
 import com.xhj.springmvc.framework.convert.*;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
@@ -11,7 +13,9 @@ import com.xhj.springmvc.framework.handler.returnvalue.HandlerMethodReturnValueH
 import com.xhj.springmvc.framework.handler.returnvalue.RequestResponseBodyMethodReturnValueHandler;
 import com.xhj.springmvc.framework.handler.returnvalue.PrimitiveResponseMethodReturnValueHandler;
 import com.xhj.springmvc.framework.support.*;
+import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ApplicationObjectSupport;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 
@@ -66,6 +70,8 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
     public void afterPropertiesSet() throws Exception {
         compositeHandlerMethodArgumentResolver.addResolvers(getDefaultArgumentResolver());
         compositeConvert.addConvertMap(getDefaultConvert());
+        // 获取用户的全局类型转换器
+        compositeConvert.addConvertMap(getCustomConvertMap());
         compositeHandlerMethodReturnValueHandler.addMethodReturnValueHandlers(getDefaultMethodReturnValueHandler());
     }
 
@@ -108,6 +114,24 @@ public class RequestMappingHandlerMethodAdapter extends ApplicationObjectSupport
         convertMap.put(List.class, getConvertHandler(new ListConvert(ArrayList.class)));
         convertMap.put(Set.class, getConvertHandler(new SetConvert(HashSet.class)));
         return convertMap;
+    }
+
+    // 获取自定义的类型转换器
+    public Map<Class, ConvertHandler> getCustomConvertMap() {
+        final HashMap<Class, ConvertHandler> convertHandlerHashMap = new HashMap<>();
+        final ApplicationContext context = obtainApplicationContext();
+        final String[] names = BeanFactoryUtils.beanNamesForAnnotationIncludingAncestors(context, ControllerAdvice.class);
+        for (String name : names) {
+            final Class<?> type = context.getType(name);
+            final Method[] methods = type.getDeclaredMethods();
+            for (Method method : methods) {
+                if (AnnotatedElementUtils.hasAnnotation(method, ConvertType.class)) {
+                    final ConvertType convertType = AnnotatedElementUtils.findMergedAnnotation(method, ConvertType.class);
+                    convertHandlerHashMap.put(convertType.value(), new ConvertHandler(context.getBean(name), method));
+                }
+            }
+        }
+        return convertHandlerHashMap;
     }
 
     // 获取对应类型转换器的ConvertHandler
