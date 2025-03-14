@@ -1,0 +1,1 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=com.xhj.springmvc.starter.config.WebAutoConfiguration

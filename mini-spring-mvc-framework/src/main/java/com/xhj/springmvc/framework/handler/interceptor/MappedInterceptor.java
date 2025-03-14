@@ -6,6 +6,7 @@ import org.springframework.util.AntPathMatcher;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -45,6 +46,9 @@ public class MappedInterceptor implements HandlerInterceptor {
         return false;
     }
 
+    public MappedInterceptor() {
+
+    }
 
     public MappedInterceptor(InterceptorRegistration interceptorRegistration) {
         this.interceptor = interceptorRegistration.getInterceptor();
@@ -65,5 +69,20 @@ public class MappedInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, HandlerMethod handlerMethod, Exception ex) {
         interceptor.afterCompletion(request, response, handlerMethod, ex);
+    }
+
+    public MappedInterceptor setInterceptor(HandlerInterceptor interceptor) {
+        this.interceptor = interceptor;
+        return this;
+    }
+
+    public MappedInterceptor addIncludePatterns(String... patterns) {
+        this.includePatterns.addAll(Arrays.asList(patterns));
+        return this;
+    }
+
+    public MappedInterceptor addExcludePatterns(String... patterns) {
+        this.excludePatterns.addAll(Arrays.asList(patterns));
+        return this;
     }
 }

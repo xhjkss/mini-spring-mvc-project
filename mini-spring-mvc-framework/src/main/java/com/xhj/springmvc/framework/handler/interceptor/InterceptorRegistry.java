@@ -14,11 +14,14 @@ public class InterceptorRegistry {
 
     private List<InterceptorRegistration> interceptorRegistrations = new ArrayList<>();
 
-    public InterceptorRegistration addInterceptor(HandlerInterceptor interceptor) {
+    public void addInterceptor(HandlerInterceptor interceptor) {
         final InterceptorRegistration interceptorRegistration = new InterceptorRegistration();
         interceptorRegistration.setInterceptor(interceptor);
         interceptorRegistrations.add(interceptorRegistration);
-        return interceptorRegistration;
+    }
+
+    public void addInterceptorRegistration(InterceptorRegistration interceptorRegistration) {
+        interceptorRegistrations.add(interceptorRegistration);
     }
 
 
