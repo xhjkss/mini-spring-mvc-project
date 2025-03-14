@@ -4,6 +4,8 @@ import com.xhj.springmvc.framework.constant.RequestMethod;
 import com.xhj.springmvc.framework.exception.HttpRequestMethodNotSupportException;
 import com.xhj.springmvc.framework.handler.HandlerExecutionChain;
 import com.xhj.springmvc.framework.handler.HandlerMethod;
+import com.xhj.springmvc.framework.handler.interceptor.HandlerInterceptor;
+import com.xhj.springmvc.framework.handler.interceptor.MappedInterceptor;
 import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationContext;
@@ -26,7 +28,11 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
 
     protected int order;
 
+    // 将请求路径与HandlerMethod的映射关系进行注册
     protected MappingRegistry mappingRegistry = new MappingRegistry();
+
+    // 拦截器链
+    private List<HandlerInterceptor> handlerInterceptors = new ArrayList<>();
 
     public void setOrder(int order) {
         this.order = order;
@@ -35,6 +41,10 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
     @Override
     public int getOrder() {
         return order;
+    }
+
+    public void addHandlerInterceptors(List<? extends HandlerInterceptor> handlerInterceptors) {
+        this.handlerInterceptors.addAll(handlerInterceptors);
     }
 
     // 找到所有的HandlerMethod
@@ -82,7 +92,7 @@ public abstract class AbstractHandlerMethodMapping extends ApplicationObjectSupp
             return null;
         }
         final HandlerExecutionChain executionChain = new HandlerExecutionChain(handlerMethod);
-        // 拦截器 todo
+        executionChain.setInterceptors(handlerInterceptors);
         return executionChain;
     }
 

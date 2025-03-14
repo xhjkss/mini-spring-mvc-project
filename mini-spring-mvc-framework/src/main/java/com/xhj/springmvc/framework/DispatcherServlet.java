@@ -103,11 +103,18 @@ public class DispatcherServlet extends BaseHttpServlet {
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
-            // TODO:拦截器执行，目前未实现
+
+            // 拦截器前置处理
+            if (!handlerExecutionChain.applyPreInterceptor(req, resp)) {
+                return;
+            }
 
             // 获得HandlerMethod适配器
             final HandlerMethodAdapter handlerMethodAdapter = getHandlerMethodAdapter(handlerExecutionChain.getHandlerMethod());
             handlerMethodAdapter.handle(req, resp, handlerExecutionChain.getHandlerMethod());
+
+            // 拦截器后置处理
+            handlerExecutionChain.applyPostInterceptor(req, resp);
         } catch (InvocationTargetException ite) {
             ex = (Exception) ite.getCause();
         } catch (Exception e) {

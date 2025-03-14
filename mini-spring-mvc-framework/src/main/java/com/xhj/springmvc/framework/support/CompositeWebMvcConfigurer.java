@@ -1,5 +1,7 @@
 package com.xhj.springmvc.framework.support;
 
+import com.xhj.springmvc.framework.handler.interceptor.InterceptorRegistry;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,5 +18,12 @@ public class CompositeWebMvcConfigurer implements WebMvcConfigurer {
 
     public void addWebMvcConfigurers(List<WebMvcConfigurer> webMvcConfigurers) {
         this.webMvcConfigurers.addAll(webMvcConfigurers);
+    }
+
+    @Override
+    public void initInterceptorRegistryForAddInterceptors(InterceptorRegistry registry) {
+        for (WebMvcConfigurer webMvcConfigurer : webMvcConfigurers) {
+            webMvcConfigurer.initInterceptorRegistryForAddInterceptors(registry);
+        }
     }
 }

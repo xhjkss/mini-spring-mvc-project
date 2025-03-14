@@ -1,5 +1,6 @@
 package com.xhj.springmvc.framework.support;
 
+import com.xhj.springmvc.framework.handler.interceptor.InterceptorRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
@@ -18,5 +19,10 @@ public class DelegatingWebMvcConfiguration extends WebMvcConfigurationSupport {
     @Autowired(required = false)
     public void setCompositeWebMvcConfigurer(List<WebMvcConfigurer> webMvcConfigurers) {
         compositeWebMvcConfigurer.addWebMvcConfigurers(webMvcConfigurers);
+    }
+
+    @Override
+    protected void initInterceptorRegistryForGetInterceptors(InterceptorRegistry registry) {
+        compositeWebMvcConfigurer.initInterceptorRegistryForAddInterceptors(registry);
     }
 }
