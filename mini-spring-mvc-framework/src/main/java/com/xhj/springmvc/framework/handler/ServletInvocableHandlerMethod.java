@@ -10,6 +10,8 @@ import org.springframework.core.MethodParameter;
 import org.springframework.core.ParameterNameDiscoverer;
 
 import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * ServletInvocableHandlerMethod
@@ -27,6 +29,9 @@ public class ServletInvocableHandlerMethod extends HandlerMethod {
     private CompositeConvert compositeConvert = new CompositeConvert();
 
     private CompositeHandlerMethodReturnValueHandler compositeHandlerMethodReturnValueHandler = new CompositeHandlerMethodReturnValueHandler();
+
+    // TODO:用于处理方法执行过程中抛出的异常，其中Key是异常类型，Value是处理该异常的方法
+    private Map<Class, ExceptionHandlerMethod> exceptionHandlerMethodMap = new HashMap<>();
 
     // TODO:用于发现方法和构造函数的参数名称
     private ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
@@ -51,9 +56,12 @@ public class ServletInvocableHandlerMethod extends HandlerMethod {
         this.compositeHandlerMethodReturnValueHandler = compositeHandlerMethodReturnValueHandler;
     }
 
-
     public void setCompositeConvert(CompositeConvert compositeConvert) {
         this.compositeConvert = compositeConvert;
+    }
+
+    public void setExceptionHandlerMethodMap(Map<Class, ExceptionHandlerMethod> exceptionHandlerMethodMap) {
+        this.exceptionHandlerMethodMap = exceptionHandlerMethodMap;
     }
 
     public void invokeAndHandle(ServletWebRequest servletWebRequest, HandlerMethod handlerMethod, Object... providerArgs) throws Exception {

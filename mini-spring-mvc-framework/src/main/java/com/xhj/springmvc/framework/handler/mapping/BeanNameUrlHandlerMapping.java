@@ -8,7 +8,7 @@ import javax.servlet.http.HttpServletRequest;
  * BeanNameUrlHandlerMapping
  *
  * @author XJks
- * @description TODO:
+ * @description 根据beanName来映射请求，目前未实现
  */
 
 public class BeanNameUrlHandlerMapping extends AbstractHandlerMethodMapping {

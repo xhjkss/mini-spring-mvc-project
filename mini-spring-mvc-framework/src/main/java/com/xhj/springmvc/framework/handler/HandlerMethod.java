@@ -33,6 +33,9 @@ public class HandlerMethod {
     // spring对方法参数类的增强类
     protected MethodParameter[] parameters = new MethodParameter[0];
 
+    // TODO:存储局部的异常处理方法，其中Key是异常类型，Value是处理该异常的方法
+    private Map<Class, ExceptionHandlerMethod> exceptionHandlerMethodMap = new HashMap<>();
+
     public HandlerMethod() {
     }
 
@@ -79,6 +82,14 @@ public class HandlerMethod {
 
     public Object getBean() {
         return bean;
+    }
+
+    public void setExceptionHandlerMethodMap(Map<Class, ExceptionHandlerMethod> exceptionHandlerMethodMap) {
+        this.exceptionHandlerMethodMap = exceptionHandlerMethodMap;
+    }
+
+    public Map<Class, ExceptionHandlerMethod> getExceptionHandlerMethodMap() {
+        return exceptionHandlerMethodMap;
     }
 
     @Override
